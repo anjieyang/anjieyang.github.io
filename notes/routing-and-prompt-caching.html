@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>When Mid-Trajectory Model Routing Loses Money Under Prompt Caching — Anjie Yang</title>
+<meta name="description" content="Why I stepped back from UncommonRoute: reproducible prompt-caching math comparing sticky caching ($1.58), frequent mid-trajectory switching ($1.14–$3.99), and one-way switching ($0.79).">
+<link rel="canonical" href="https://anjieyang.com/notes/routing-and-prompt-caching.html">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
+<link rel="preload" href="../fonts/inter-var-latin.woff2" as="font" type="font/woff2" crossorigin>
+
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://anjieyang.com/notes/routing-and-prompt-caching.html">
+<meta property="og:title" content="When Mid-Trajectory Model Routing Loses Money Under Prompt Caching">
+<meta property="og:description" content="Reproducible prompt-caching cost analysis comparing sticky caching, frequent mid-trajectory switching, and one-way routing on 30-turn coding sessions.">
+<meta property="og:image" content="https://anjieyang.com/images/og-note-routing.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Cumulative 30-turn coding session cost chart comparing all-cold ping-pong ($3.99), two TTL misses ($1.81), sticky cached ($1.58), warm ping-pong ($1.14), and one-way switch ($0.79).">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:creator" content="@anjieyangg">
+<meta name="twitter:title" content="When Mid-Trajectory Model Routing Loses Money Under Prompt Caching">
+<meta name="twitter:description" content="Reproducible prompt-caching cost analysis comparing sticky caching, frequent mid-trajectory switching, and one-way routing on 30-turn coding sessions.">
+<meta name="twitter:image" content="https://anjieyang.com/images/og-note-routing.png">
+<meta name="twitter:image:alt" content="Cumulative 30-turn coding session cost chart comparing five prompt-caching regimes from $0.79 to $3.99.">
+
+<style>
+  @font-face {
+    font-family: "Inter";
+    font-style: normal;
+    font-weight: 400 600;
+    font-display: swap;
+    src: url("../fonts/inter-var-latin.woff2") format("woff2");
+  }
+
+  @font-face {
+    font-family: "Inter Fallback";
+    src: local("Helvetica Neue"), local("Arial");
+    size-adjust: 107%;
+    ascent-override: 90%;
+    descent-override: 22%;
+    line-gap-override: 0%;
+  }
+
+  :root {
+    --bg: #FDFDFC;
+    --ink: #111110;
+    --ink-body: #272725;
+    --mute: #5C5C57;
+    --rule: #E6E6E2;
+    --rule-strong: #9A9A94;
+    --accent: #C23B22;
+    --accent-soft: rgba(194, 59, 34, 0.11);
+    --sans: "Inter", "Inter Fallback", -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { transition-duration: 0.01ms !important; }
+  }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink-body);
+    font-family: var(--sans);
+    font-size: 16px;
+    line-height: 1.72;
+    letter-spacing: -0.006em;
+    font-optical-sizing: auto;
+    font-feature-settings: "cv05" 1;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection { background: var(--accent-soft); color: var(--ink); }
+  a { color: inherit; text-decoration: none; }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+
+  .skip-link {
+    position: absolute;
+    left: -9999px;
+    top: 12px;
+    padding: 8px 14px;
+    background: var(--ink);
+    color: var(--bg);
+    font-size: 14px;
+    font-weight: 500;
+    z-index: 100;
+  }
+
+  .skip-link:focus { left: 16px; }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .ico-arr {
+    display: inline-block;
+    width: 13px;
+    height: 13px;
+    vertical-align: -2px;
+    margin-right: 4px;
+    flex-shrink: 0;
+  }
+
+  .wrap {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 52px clamp(24px, 4vw, 48px) 96px;
+  }
+
+  .top-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--rule);
+    font-size: 14px;
+    color: var(--mute);
+  }
+
+  .top-nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 32px;
+    color: var(--ink);
+    font-weight: 500;
+    transition: color 140ms ease;
+  }
+
+  .top-nav a:hover { color: var(--accent); }
+
+  article header {
+    margin-top: 40px;
+    margin-bottom: 28px;
+  }
+
+  .kicker {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  h1 {
+    margin: 12px 0 0;
+    font-size: clamp(28px, 3.6vw, 38px);
+    font-weight: 600;
+    line-height: 1.15;
+    letter-spacing: -0.032em;
+    color: var(--ink);
+    text-wrap: balance;
+  }
+
+  .meta {
+    margin-top: 14px;
+    font-size: 14px;
+    color: var(--mute);
+    font-variant-numeric: tabular-nums;
+  }
+
+  h2 {
+    margin: 44px 0 14px;
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.3;
+    color: var(--ink);
+  }
+
+  p {
+    margin: 0 0 16px;
+    text-wrap: pretty;
+  }
+
+  strong {
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 14px;
+    color: var(--ink);
+  }
+
+  .prose-link {
+    color: var(--ink);
+    font-weight: 500;
+    text-decoration: underline;
+    text-decoration-color: var(--rule-strong);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+    transition: color 140ms ease, text-decoration-color 140ms ease;
+  }
+
+  .prose-link:hover {
+    color: var(--accent);
+    text-decoration-color: var(--accent);
+  }
+
+  ul.pts {
+    margin: 0 0 18px;
+    padding: 0;
+    list-style: none;
+  }
+
+  ul.pts li {
+    position: relative;
+    padding-left: 18px;
+  }
+
+  ul.pts li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 12px;
+    width: 6px;
+    height: 1.5px;
+    background: var(--rule-strong);
+  }
+
+  ul.pts li + li { margin-top: 10px; }
+
+  figure {
+    margin: 30px 0;
+    padding: 20px 0;
+    border-top: 1px solid var(--rule);
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .chart-legend {
+    list-style: none;
+    margin: 0 0 16px;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 20px;
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink-body);
+  }
+
+  .chart-legend li {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .sw {
+    width: 16px;
+    height: 0;
+    display: inline-block;
+    flex-shrink: 0;
+  }
+
+  .sw-cold { border-top: 2.5px solid var(--accent); }
+  .sw-miss2 { border-top: 2px dashed var(--accent); }
+  .sw-sticky { border-top: 2.5px solid var(--ink); }
+  .sw-warm { border-top: 2px dashed var(--mute); }
+  .sw-oneway { border-top: 2px dotted var(--ink); }
+
+  figure svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .line-cold { stroke: var(--accent); stroke-width: 2.4; }
+  .line-miss2 { stroke: var(--accent); stroke-width: 2; stroke-dasharray: 6 4; }
+  .line-sticky { stroke: var(--ink); stroke-width: 2.4; }
+  .line-warm { stroke: var(--mute); stroke-width: 2; stroke-dasharray: 5 4; }
+  .line-oneway { stroke: var(--ink); stroke-width: 1.8; stroke-dasharray: 2 3; }
+
+  figcaption {
+    margin-top: 14px;
+    font-size: 13px;
+    line-height: 1.58;
+    color: var(--mute);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 24px 0;
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  th, td {
+    text-align: left;
+    padding: 11px 10px 11px 0;
+    border-bottom: 1px solid var(--rule);
+    vertical-align: top;
+  }
+
+  th {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--mute);
+    border-bottom: 1.5px solid var(--ink);
+  }
+
+  td.num, th.num { text-align: right; padding-right: 0; padding-left: 14px; white-space: nowrap; }
+  tr.emph td { color: var(--ink); font-weight: 600; }
+  .bad { color: var(--accent); font-weight: 600; }
+
+  footer {
+    margin-top: 56px;
+    padding-top: 22px;
+    border-top: 1px solid var(--rule);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    font-size: 14px;
+    color: var(--mute);
+  }
+
+  footer a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 28px;
+  }
+
+  @media print {
+    body { background: #fff; color: #000; font-size: 10.5pt; line-height: 1.5; }
+    .skip-link, .top-nav { display: none !important; }
+    .wrap { max-width: none; padding: 0; }
+    .kicker, .bad { color: #000; }
+    .sw-cold { border-top-color: #000; }
+    .sw-miss2 { border-top-color: #000; }
+    .line-cold { stroke: #000; stroke-width: 2.6; }
+    .line-miss2 { stroke: #000; stroke-width: 1.8; stroke-dasharray: 8 3; }
+    h2 { break-after: avoid; page-break-after: avoid; }
+    figure, table { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<svg class="sr-only" aria-hidden="true">
+  <defs>
+    <symbol id="arrow-left" viewBox="0 0 12 12">
+      <path d="M9.5 6H2.5M5.5 3L2.5 6L5.5 9" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="square"/>
+    </symbol>
+  </defs>
+</svg>
+
+<a class="skip-link" href="#main-content">Skip to content</a>
+
+<div class="wrap">
+  <header>
+    <nav class="top-nav" aria-label="Back to home">
+      <a href="../"><svg class="ico-arr" aria-hidden="true"><use href="#arrow-left"/></svg>Anjie Yang</a>
+      <span>Engineering Note</span>
+    </nav>
+  </header>
+
+  <main id="main-content">
+    <article>
+      <header>
+        <div class="kicker">Post-mortem &middot; UncommonRoute</div>
+        <h1>When Mid-Trajectory Model Routing Loses Money Under Prompt Caching</h1>
+        <div class="meta">Anjie Yang &middot; <time datetime="2026-10">October 2026</time> &middot; 5 min read</div>
+      </header>
+
+      <p>
+        Earlier this year I built <a class="prose-link" href="https://github.com/CommonstackAI/UncommonRoute" target="_blank" rel="noreferrer">UncommonRoute<span class="sr-only"> (opens in new tab)</span></a>, a local OpenAI/Anthropic proxy (700+ stars) that scores request difficulty locally in under a millisecond (using structural features and character n-grams) and routes coding-agent calls across model tiers. On <a class="prose-link" href="https://arxiv.org/abs/2605.18859" target="_blank" rel="noreferrer">TwinRouterBench<span class="sr-only"> (opens in new tab)</span></a>&rsquo;s live SWE-bench Verified slice (100 tasks: 82 Django, 18 Astropy), a sister router built with frozen <code>bge-small-en-v1.5</code> embeddings and logistic regression solved <strong>75/100</strong> vs. Opus <strong>74/100</strong> while cutting OpenRouter spend (billed across input, cache read, cache write, and output) from <strong>$54.73 to $25.66</strong> (&minus;53%).
+      </p>
+
+      <p>
+        The repo is still live under CommonstackAI, though I stepped back from maintaining it. Once you watch how long coding sessions actually use prompt caching, per-turn model switching starts looking like the wrong tradeoff: narrow savings when everything goes right, and steep penalties when caches miss. Below is a straightforward, reproducible cost model showing where switching breaks even, where it still saves money, and where it loses.
+      </p>
+
+      <h2>Why short eval runs and long coding sessions diverge</h2>
+
+      <p>
+        That $54.73 Opus benchmark total averages <strong>$0.55 per task</strong> on short, bounded issue runs (and 75 vs. 74 on a 100-task two-repo slice is not broad proof of quality parity). Real sessions in Claude Code, Cursor, Codex, or OpenClaw behave differently. A typical debugging or feature loop runs 30 to 60 turns, carrying a ~12k-token static prefix (instructions, tool schemas, repo rules) plus appended file reads, diffs, and test output up to 60k–85k+ tokens.
+      </p>
+
+      <p>
+        Prompt caches are scoped per model. Sending an easy turn from Frontier Model A to a 5&times; cheaper Model B does <strong>not</strong> erase Model A&rsquo;s KV cache if you come back within its TTL with an intact prefix. What it does immediately is force a cold prefill of the whole context on Model B, followed by catch-up cache writes when Model A resumes over the turns Model B produced.
+      </p>
+
+      <h2>Where single-turn switching stops saving</h2>
+
+      <p>
+        Take a standard 5&times; tier gap: a frontier model at <strong>$5 / $25</strong> per million input/output tokens ($0.50 cached read, $5.00 implicit 1.0&times; write or $6.25 explicit 1.25&times; write) and a small model at <strong>$1 / $5</strong> ($0.10 cached read, $1.00 implicit or $1.25 explicit write). With <strong>2,500 new input tokens</strong> and <strong>500 output tokens</strong> per turn, a cold small-model turn stops beating a warm frontier turn once accumulated context passes:
+      </p>
+
+      <ul class="pts" role="list">
+        <li><strong>30,000 tokens</strong> when both models bill 1.25&times; explicit cache writes (Anthropic-style);</li>
+        <li><strong>40,000 tokens</strong> when both models use 1.0&times; implicit caching with no write surcharge (OpenAI/Gemini-style);</li>
+        <li><strong>46,250 tokens</strong> in a mixed setup (1.25&times; explicit frontier vs. 1.0&times; implicit small).</li>
+      </ul>
+
+      <p>
+        Comparing both apples-to-apples setups at <strong>60,000 accumulated context tokens</strong> (2,500 new input, 500 output):
+      </p>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Turn scenario at 60k prefix (2.5k new, 500 out)</th>
+            <th class="num">Cost</th>
+            <th class="num">vs. Warm</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="emph">
+            <td>Warm Frontier, explicit 1.25&times; write (60k read + 2.5k write)</td>
+            <td class="num">$0.058</td>
+            <td class="num">1.0&times;</td>
+          </tr>
+          <tr>
+            <td>Cold Small, explicit 1.25&times; write (62.5k write)</td>
+            <td class="num"><span class="bad">$0.081</span></td>
+            <td class="num"><span class="bad">+39%</span></td>
+          </tr>
+          <tr class="emph">
+            <td>Warm Frontier, implicit 1.0&times; cache (60k read + 2.5k input)</td>
+            <td class="num">$0.055</td>
+            <td class="num">1.0&times;</td>
+          </tr>
+          <tr>
+            <td>Cold Small, implicit 1.0&times; input (62.5k input)</td>
+            <td class="num"><span class="bad">$0.065</span></td>
+            <td class="num"><span class="bad">+18%</span></td>
+          </tr>
+          <tr>
+            <td>Subsequent warm Small turn (explicit 1.25&times; write)</td>
+            <td class="num">$0.012</td>
+            <td class="num">&minus;80%</td>
+          </tr>
+          <tr>
+            <td>Cold Frontier return after TTL expiry or prefix rewrite</td>
+            <td class="num"><span class="bad">$0.403</span></td>
+            <td class="num"><span class="bad">6.9&times;</span></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <p>
+        Past 30k–40k tokens, the first turn routed to a 5&times; cheaper model already costs 18–39% more than staying on the warm frontier model. You only come out ahead if the session stays on the small model for several turns in a row without hurting quality.
+      </p>
+
+      <h2>30-turn model: ping-pong vs. one-way switching</h2>
+
+      <p>
+        To keep every number easy to check, model a 30-turn session under explicit 1.25&times; write pricing: 12,000-token static prefix, +2,500 tokens added per turn (ending at 84,500 tokens; 1.4475M cumulative input tokens), and 500 output tokens per turn. Every routed schedule runs the same <strong>12 Frontier turns and 18 Small turns</strong>, changing only how it switches:
+      </p>
+
+      <ul class="pts" role="list">
+        <li><strong>Ping-pong (18 switches):</strong> Frontier on turns 1–2, 5–6, 9, 12, 15, 18, 21, 24, 27, 30 and Small on the other 18 turns, tested with 0 misses (warm TTL), 2 late Frontier TTL misses (turns 18 and 27 at 54.5k and 77k context), and all-cold misses (broken prefix translation on every switch).</li>
+        <li><strong>One-way switch (1 transition):</strong> Frontier on turns 1–12, then Small on turns 13–30 with no jump back.</li>
+      </ul>
+
+      <figure>
+        <ul class="chart-legend" role="list">
+          <li><span class="sw sw-cold" aria-hidden="true"></span><strong>$3.99</strong> Ping-pong (all-cold)</li>
+          <li><span class="sw sw-miss2" aria-hidden="true"></span><strong>$1.81</strong> Ping-pong (2 misses)</li>
+          <li><span class="sw sw-sticky" aria-hidden="true"></span><strong>$1.58</strong> Sticky cached</li>
+          <li><span class="sw sw-warm" aria-hidden="true"></span><strong>$1.14</strong> Ping-pong (warm TTL)</li>
+          <li><span class="sw sw-oneway" aria-hidden="true"></span><strong>$0.79</strong> One-way switch</li>
+        </ul>
+        <svg viewBox="0 0 600 226" role="img" aria-label="Cumulative 30-turn session cost across five cached schedules: all-cold ping-pong reaches $3.99, ping-pong with two frontier TTL misses reaches $1.81, sticky cached frontier reaches $1.58, warm-TTL ping-pong reaches $1.14, and a single one-way switch reaches $0.79.">
+          <line x1="48" y1="192" x2="584" y2="192" stroke="#111110" stroke-width="1"/>
+          <line x1="48" y1="153.8" x2="584" y2="153.8" stroke="#E6E6E2" stroke-width="1"/>
+          <line x1="48" y1="115.6" x2="584" y2="115.6" stroke="#E6E6E2" stroke-width="1"/>
+          <line x1="48" y1="77.3" x2="584" y2="77.3" stroke="#E6E6E2" stroke-width="1"/>
+          <line x1="48" y1="39.1" x2="584" y2="39.1" stroke="#E6E6E2" stroke-width="1"/>
+
+          <g font-family="Inter, 'Inter Fallback', sans-serif" font-size="12" fill="#5C5C57" text-anchor="end">
+            <text x="40" y="196">$0</text>
+            <text x="40" y="157.8">$1</text>
+            <text x="40" y="119.6">$2</text>
+            <text x="40" y="81.3">$3</text>
+            <text x="40" y="43.1">$4</text>
+          </g>
+
+          <g stroke="#111110" stroke-width="1">
+            <line x1="48" y1="192" x2="48" y2="197"/>
+            <line x1="214.3" y1="192" x2="214.3" y2="197"/>
+            <line x1="399.2" y1="192" x2="399.2" y2="197"/>
+            <line x1="584" y1="192" x2="584" y2="197"/>
+          </g>
+
+          <g font-family="Inter, 'Inter Fallback', sans-serif" font-size="12" fill="#5C5C57" text-anchor="middle">
+            <text x="58" y="214">Turn 1</text>
+            <text x="214.3" y="214">Turn 10</text>
+            <text x="399.2" y="214">Turn 20</text>
+            <text x="568" y="214">Turn 30</text>
+          </g>
+
+          <path class="line-cold" d="M48.0 188.7 L66.5 187.4 L85.0 186.4 L103.4 186.2 L121.9 180.4 L140.4 178.9 L158.9 177.5 L177.4 177.2 L195.9 169.1 L214.3 167.4 L232.8 167.0 L251.3 157.1 L269.8 155.0 L288.3 154.6 L306.8 142.9 L325.2 140.5 L343.7 140.1 L362.2 126.6 L380.7 123.7 L399.2 123.3 L417.7 108.0 L436.1 104.8 L454.6 104.4 L473.1 87.3 L491.6 83.8 L510.1 83.3 L528.6 64.4 L547.0 60.5 L565.5 60.0 L584.0 39.3" fill="none"/>
+          <path class="line-miss2" d="M48.0 188.7 L66.5 187.4 L85.0 186.4 L103.4 186.2 L121.9 183.6 L140.4 182.1 L158.9 181.6 L177.4 181.3 L195.9 178.5 L214.3 178.1 L232.8 177.7 L251.3 174.9 L269.8 174.4 L288.3 174.0 L306.8 171.0 L325.2 170.5 L343.7 170.1 L362.2 156.6 L380.7 156.0 L399.2 155.6 L417.7 152.3 L436.1 151.7 L454.6 151.3 L473.1 147.8 L491.6 147.2 L510.1 146.7 L528.6 127.9 L547.0 127.3 L565.5 126.7 L584.0 123.0" fill="none"/>
+          <path class="line-sticky" d="M48.0 188.7 L66.5 187.4 L85.0 186.0 L103.4 184.6 L121.9 183.2 L140.4 181.7 L158.9 180.1 L177.4 178.5 L195.9 176.9 L214.3 175.2 L232.8 173.5 L251.3 171.7 L269.8 169.9 L288.3 168.0 L306.8 166.0 L325.2 164.1 L343.7 162.1 L362.2 160.0 L380.7 157.9 L399.2 155.7 L417.7 153.5 L436.1 151.2 L454.6 148.9 L473.1 146.6 L491.6 144.2 L510.1 141.7 L528.6 139.2 L547.0 136.7 L565.5 134.1 L584.0 131.4" fill="none"/>
+          <path class="line-warm" d="M48.0 188.7 L66.5 187.4 L85.0 186.4 L103.4 186.2 L121.9 183.6 L140.4 182.1 L158.9 181.6 L177.4 181.3 L195.9 178.5 L214.3 178.1 L232.8 177.7 L251.3 174.9 L269.8 174.4 L288.3 174.0 L306.8 171.0 L325.2 170.5 L343.7 170.1 L362.2 166.9 L380.7 166.4 L399.2 165.9 L417.7 162.6 L436.1 162.1 L454.6 161.6 L473.1 158.2 L491.6 157.6 L510.1 157.1 L528.6 153.5 L547.0 152.9 L565.5 152.3 L584.0 148.6" fill="none"/>
+          <path class="line-oneway" d="M48.0 188.7 L66.5 187.4 L85.0 186.0 L103.4 184.6 L121.9 183.2 L140.4 181.7 L158.9 180.1 L177.4 178.5 L195.9 176.9 L214.3 175.2 L232.8 173.5 L251.3 171.7 L269.8 169.6 L288.3 169.2 L306.8 168.8 L325.2 168.4 L343.7 168.0 L362.2 167.6 L380.7 167.2 L399.2 166.7 L417.7 166.3 L436.1 165.9 L454.6 165.4 L473.1 164.9 L491.6 164.4 L510.1 164.0 L528.6 163.5 L547.0 162.9 L565.5 162.4 L584.0 161.9" fill="none"/>
+        </svg>
+        <figcaption>
+          30-turn model (12k base, +2.5k tokens/turn, 500 output tokens/turn, explicit 1.25&times; cache write). Sticky uncached frontier ($7.61) sits off-scale above $4.50 and is included in the table below.
+        </figcaption>
+      </figure>
+
+      <table>
+        <thead>
+          <tr>
+            <th>30-turn schedule (routed runs: 12 Frontier + 18 Small)</th>
+            <th class="num">Total</th>
+            <th class="num">vs. Sticky</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Sticky Frontier (uncached baseline)</td>
+            <td class="num">$7.61</td>
+            <td class="num">4.8&times;</td>
+          </tr>
+          <tr>
+            <td>Ping-pong, 18 switches (cold miss every switch)</td>
+            <td class="num"><span class="bad">$3.99</span></td>
+            <td class="num"><span class="bad">+152%</span></td>
+          </tr>
+          <tr>
+            <td>Ping-pong, 18 switches (2 Frontier misses at 54.5k &amp; 77k)</td>
+            <td class="num"><span class="bad">$1.81</span></td>
+            <td class="num"><span class="bad">+14%</span></td>
+          </tr>
+          <tr class="emph">
+            <td>Sticky Frontier (prompt cached)</td>
+            <td class="num">$1.58</td>
+            <td class="num">1.0&times;</td>
+          </tr>
+          <tr>
+            <td>Ping-pong, 18 switches (0 misses, warm TTL)</td>
+            <td class="num">$1.14</td>
+            <td class="num">&minus;28%</td>
+          </tr>
+          <tr>
+            <td>One-way switch (12 Frontier to 18 Small, 1 transition)</td>
+            <td class="num">$0.79</td>
+            <td class="num">&minus;50%</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <p>
+        Two things jump out when you read all six lines together. With frequent ping-pong switching, warm-TTL caching saves <strong>$0.44</strong> over sticky caching ($1.14 vs. $1.58 on rounded totals; $0.45 unrounded), yet just <strong>two</strong> cold frontier returns at 54.5k and 77k tokens push total spend to <strong>$1.81 (+14%)</strong> before counting any retry loop from a weaker edit. Meanwhile, the exact same 12F/18S split arranged as a single one-way transition drops cost to <strong>$0.79 (&minus;50%)</strong> because neither model pays repeated catch-up writes.
+      </p>
+
+      <h2>What shifts the break-even in 2026</h2>
+
+      <ul class="pts" role="list">
+        <li><strong>Thinking and reasoning tokens:</strong> The model above holds output at 500 tokens/turn. When a frontier model emits 2,500 thinking + output tokens per turn ($0.0625 vs. $0.0125 on the small tier), the single-turn break-even climbs from 30k–40k to <strong>83k tokens</strong> (explicit 1.25&times;) or <strong>120k tokens</strong> (implicit 1.0&times;). Output-heavy reasoning turns are far more forgiving to route than short tool calls.</li>
+        <li><strong>1-hour cache TTLs:</strong> Extended 1-hour retention makes idle TTL expiry during slow test runs much rarer than 5-minute TTLs. It still does not remove the cold prefill on the small tier or prefix misses when a cross-provider proxy rewrites thinking blocks or tool-call IDs.</li>
+      </ul>
+
+      <h2>Where routing still works well</h2>
+
+      <p>
+        Step-level classifiers still solve a real evaluation problem inside <a class="prose-link" href="https://arxiv.org/abs/2605.18859" target="_blank" rel="noreferrer">TwinRouterBench<span class="sr-only"> (opens in new tab)</span></a>, and routing pays off cleanly whenever it respects cache boundaries:
+      </p>
+
+      <ul class="pts" role="list">
+        <li><strong>Turn-0 routing:</strong> pick the model once before warming the KV cache, then stay sticky.</li>
+        <li><strong>Isolated subagent forks:</strong> send bounded jobs (repo search, log summarization, test triage) to a small model with a fresh, short context so there is no 60k prefix to re-prefill.</li>
+        <li><strong>One-way phase switches:</strong> as the $0.79 line shows, switching once across phases (frontier planning to small mechanical edits, or a cheap draft escalating once to a frontier model if checks fail) keeps cache locality intact.</li>
+      </ul>
+    </article>
+  </main>
+
+  <footer>
+    <a class="prose-link" href="../"><svg class="ico-arr" aria-hidden="true"><use href="#arrow-left"/></svg>Back to anjieyang.com</a>
+    <span><a class="prose-link" href="https://github.com/CommonstackAI/UncommonRoute" target="_blank" rel="noreferrer">UncommonRoute<span class="sr-only"> (opens in new tab)</span></a> &middot; <a class="prose-link" href="https://arxiv.org/abs/2605.18859" target="_blank" rel="noreferrer">TwinRouterBench<span class="sr-only"> (opens in new tab)</span></a></span>
+  </footer>
+</div>
+</body>
+</html>

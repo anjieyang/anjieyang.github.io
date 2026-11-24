@@ -1,0 +1,36 @@
+# Anjie Yang
+
+AI Engineer at Bitget. Working on the runtime side of AI agents: execution harnesses, multi-tenant sandboxes, and replay evals. Lately digging into agent memory and RL post-training; outside work, tinkering with a robot arm at home and rebuilding tools from scratch.
+
+- Site: https://anjieyang.com
+- Email: hi@anjieyang.com
+- GitHub: https://github.com/anjieyang
+- X: https://x.com/anjieyangg
+- LinkedIn: https://www.linkedin.com/in/anjieyang/
+- Google Scholar: https://scholar.google.com/citations?user=F5uFM08AAAAJ&hl=en
+
+## Systems (Bitget, 2026)
+
+- **GetAgent Studio** (Sole engineer, Jun 2026 – Present): Authoring harness on the Claude Agent SDK with checkpointing and retry recovery across ~18-minute unattended runs, installable Skill, cloud-backtest gating, live paper-trading engine, and anti-abuse P&L ranking (1,200+ Playbooks by 150+ creators; 1,800+ monthly runs, ~$3 median model cost). https://getagent.studio
+- **GetClaw & Sandbox Runtime** (Core engineer, Mar 2026 – Present): Multi-tenant autonomous trading agent (Bitget App, Telegram, Discord, WhatsApp); 1-to-N gVisor session scheduler with idle hibernation, pre-trade guardrails (prompt-injection/PII checks + hard sub-account/notional/slippage limits, kill switches, manual approval), and gold-task + recorded traffic-replay release evals. https://www.bitget.com/activity-hub/get-claw
+- **Bitget Agent Hub** (Lead, 2026 – Present): Developer interface (CLI `bgc`, MCP, TypeScript SDK, Skills) built around progressive disclosure (89 Unified Trading Account endpoints collapsed into 14 intent-level verbs with on-demand schema lookup), `--dry-run`/`--read-only` defaults, HMAC signing, and restricted sub-accounts. https://www.bitget.com/activity-hub/agent-hub
+
+## Writing & Code
+
+- **When Mid-Trajectory Model Routing Loses Money Under Prompt Caching** (Engineering Note, Oct 2026): Reproducible prompt-caching cost analysis on why I stepped back from UncommonRoute, comparing sticky caching ($1.58), frequent ping-pong switching ($1.14 warm TTL, $1.81 with 2 late misses, $3.99 all-cold), and one-way switching ($0.79), plus thinking-token and 1-hour TTL sensitivity. https://anjieyang.com/notes/routing-and-prompt-caching.html
+- **UncommonRoute** (Creator · CommonstackAI · 700+ stars · Stepped back from active maintenance; repo remains live): Local OpenAI/Anthropic proxy for Claude Code, Cursor, Codex, and OpenClaw scoring request difficulty locally in under a millisecond (no LLM judge). https://github.com/CommonstackAI/UncommonRoute
+
+## Research
+
+- **FabDreamer** (ACM UIST 2026) — Chenfeng Gao, Zeya Chen, Anjie Yang, Karan Ahuja, Danli Luo. Image-to-SVG decomposition and layered laser-cut fabrication pipeline. https://arxiv.org/abs/2608.13665 | https://github.com/SPICExLAB/FabDreamer
+- **CRAB** (ACL 2025 Findings) — Tianqi Xu, Linyao Chen, Dai-Jie Wu, Yanjun Chen, Zecheng Zhang, Xiang Yao, Zhiqiang Xie, Yongchao Chen, Shilong Liu, Bochen Qian, Anjie Yang, Zhaoxuan Jin, Jianbo Deng, Philip Torr, Bernard Ghanem, Guohao Li. Cross-OS multimodal agent benchmark; worked on graph-based task composition and cross-environment evaluation tasks. https://aclanthology.org/2025.findings-acl.1113 | https://arxiv.org/abs/2407.01511 | https://github.com/camel-ai/crab
+- **TwinRouterBench** (RLEval Workshop @ ACM CAIS 2026) — Pei Yang, Wanyi Chen, Tongyun Yang, Pengbin Feng, Jiarong Xing, Wentao Guo, Yuhang Yao, Yuhang Han, Hanchen Li, Xu Wang, Yuan Gao, Zeyu Wang, Jie Xiao, Anjie Yang, Liang Tian, Lynn Ai, Eric Yang, Tianyu Shi. Multi-turn routing benchmark pairing execution-verified static prefixes with live SWE-bench evaluation billed via OpenRouter's actual token usage; contributed UncommonRoute proxy integration and live coding-agent harness. https://arxiv.org/abs/2605.18859 | https://github.com/CommonstackAI/TwinRouterBench
+
+## Experience & Education
+
+- **Bitget** (May 2025 – Present, AI Engineer): Co-built GetAgent (2025 global launch, ~65% TTFT reduction, <0.1% tool-call errors); moved to agent runtime and developer tooling across GetClaw, GetAgent Studio, and Agent Hub in 2026.
+- **Gradient Network** (May 2025 – Aug 2026, Part-time Contributor): CommonstackAI open-source LLM routing (UncommonRoute, TwinRouterBench) and agent orchestration over Parallax.
+- **SoSoValue** (Nov 2024 – Aug 2025, AI Engineer Intern): Market-sentiment agent over live on-chain, news, and social feeds; fine-tuned Qwen models (LoRA and full SFT) for tool calling and schema adherence.
+- **Eigent AI (CAMEL-AI)** (Sep 2024 – Dec 2024, Research Intern): Worked on cross-device multimodal agent evaluation and task composition for CRAB (ACL 2025 Findings).
+- **Northwestern University · SPICE Lab** (Nov 2023 – Oct 2024, Research Assistant): Built the image-to-SVG layered decomposition pipeline behind FabDreamer (ACM UIST 2026).
+- **University of Ottawa** (2020 – Present): B.Sc. Computer Science (in progress, on leave — working full-time in industry).
