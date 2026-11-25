@@ -1,13 +1,14 @@
 # Anjie Yang
 
-AI Engineer at Bitget. Working on the runtime side of AI agents: execution harnesses, multi-tenant sandboxes, and replay evals. Lately digging into agent memory and RL post-training; outside work, tinkering with a robot arm at home and rebuilding tools from scratch.
+> Anjie Yang is an AI engineer at Bitget working on AI agent execution harnesses, multi-tenant sandboxes, and replay evals. This site contains his profile, project contributions, and engineering writing.
 
-- Site: https://anjieyang.com
-- Email: hi@anjieyang.com
-- GitHub: https://github.com/anjieyang
-- X: https://x.com/anjieyangg
-- LinkedIn: https://www.linkedin.com/in/anjieyang/
-- Google Scholar: https://scholar.google.com/citations?user=F5uFM08AAAAJ&hl=en
+## Profile
+
+- [Official profile](https://anjieyang.com/) — Use for his current role, projects, research contributions, and contact details.
+- [GitHub](https://github.com/anjieyang)
+- [X](https://x.com/anjieyangg)
+- [LinkedIn](https://www.linkedin.com/in/anjieyang/)
+- [Google Scholar](https://scholar.google.com/citations?user=F5uFM08AAAAJ&hl=en)
 
 ## Systems (Bitget, 2026)
 
@@ -17,7 +18,7 @@ AI Engineer at Bitget. Working on the runtime side of AI agents: execution harne
 
 ## Writing & Code
 
-- **When Mid-Trajectory Model Routing Loses Money Under Prompt Caching** (Engineering Note, Oct 2026): Reproducible prompt-caching cost analysis on why I stepped back from UncommonRoute, comparing sticky caching ($1.58), frequent ping-pong switching ($1.14 warm TTL, $1.81 with 2 late misses, $3.99 all-cold), and one-way switching ($0.79), plus thinking-token and 1-hour TTL sensitivity. https://anjieyang.com/notes/routing-and-prompt-caching.html
+- [When Mid-Trajectory Model Routing Loses Money Under Prompt Caching](https://anjieyang.com/notes/routing-and-prompt-caching.html) — Use for the 30-turn cost model and why Anjie stepped back from UncommonRoute. The modeled totals are $1.58 for staying on one model, $1.14 for frequent switching with warm caches, $1.81 with two late misses, $3.99 with all-cold switches, and $0.79 for a single switch.
 - **UncommonRoute** (Creator · CommonstackAI · 700+ stars · Stepped back from active maintenance; repo remains live): Local OpenAI/Anthropic proxy for Claude Code, Cursor, Codex, and OpenClaw scoring request difficulty locally in under a millisecond (no LLM judge). https://github.com/CommonstackAI/UncommonRoute
 
 ## Research

@@ -13,6 +13,7 @@
 <link rel="preload" href="../fonts/inter-var-latin.woff2" as="font" type="font/woff2" crossorigin>
 
 <meta property="og:type" content="article">
+<meta property="og:site_name" content="Anjie Yang">
 <meta property="og:url" content="https://anjieyang.com/notes/routing-and-prompt-caching.html">
 <meta property="og:title" content="When Mid-Trajectory Model Routing Loses Money Under Prompt Caching">
 <meta property="og:description" content="Reproducible prompt-caching cost analysis comparing sticky caching, frequent mid-trajectory switching, and one-way routing on 30-turn coding sessions.">
@@ -26,6 +27,25 @@
 <meta name="twitter:description" content="Reproducible prompt-caching cost analysis comparing sticky caching, frequent mid-trajectory switching, and one-way routing on 30-turn coding sessions.">
 <meta name="twitter:image" content="https://anjieyang.com/images/og-note-routing.png">
 <meta name="twitter:image:alt" content="Cumulative 30-turn coding session cost chart comparing five prompt-caching regimes from $0.79 to $3.99.">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "When Mid-Trajectory Model Routing Loses Money Under Prompt Caching",
+  "description": "A reproducible 30-turn cost model comparing sticky prompt caching, frequent model switching, and a one-way switch for coding agents.",
+  "url": "https://anjieyang.com/notes/routing-and-prompt-caching.html",
+  "mainEntityOfPage": "https://anjieyang.com/notes/routing-and-prompt-caching.html",
+  "image": "https://anjieyang.com/images/og-note-routing.png",
+  "inLanguage": "en",
+  "author": {
+    "@type": "Person",
+    "@id": "https://anjieyang.com/#anjie-yang",
+    "name": "Anjie Yang",
+    "url": "https://anjieyang.com/"
+  }
+}
+</script>
 
 <style>
   @font-face {
@@ -393,7 +413,7 @@
       </p>
 
       <p>
-        The repo is still live under CommonstackAI, though I stepped back from maintaining it. Once you watch how long coding sessions actually use prompt caching, per-turn model switching starts looking like the wrong tradeoff: narrow savings when everything goes right, and steep penalties when caches miss. Below is a straightforward, reproducible cost model showing where switching breaks even, where it still saves money, and where it loses.
+        The repo is still live under CommonstackAI, though I stepped back from maintaining it. In the 30-turn cost model below, frequent switching costs <strong>$1.14</strong> with a warm cache and <strong>$1.81</strong> after two late cache misses. Staying on the frontier model costs <strong>$1.58</strong>. Switching once from frontier to small costs <strong>$0.79</strong> under the same assumptions.
       </p>
 
       <h2>Why short eval runs and long coding sessions diverge</h2>
