@@ -27,11 +27,10 @@
 - **CRAB** (ACL 2025 Findings) — Tianqi Xu, Linyao Chen, Dai-Jie Wu, Yanjun Chen, Zecheng Zhang, Xiang Yao, Zhiqiang Xie, Yongchao Chen, Shilong Liu, Bochen Qian, Anjie Yang, Zhaoxuan Jin, Jianbo Deng, Philip Torr, Bernard Ghanem, Guohao Li. Cross-OS multimodal agent benchmark; worked on graph-based task composition and cross-environment evaluation tasks. https://aclanthology.org/2025.findings-acl.1113 | https://arxiv.org/abs/2407.01511 | https://github.com/camel-ai/crab
 - **TwinRouterBench** (RLEval Workshop @ ACM CAIS 2026) — Pei Yang, Wanyi Chen, Tongyun Yang, Pengbin Feng, Jiarong Xing, Wentao Guo, Yuhang Yao, Yuhang Han, Hanchen Li, Xu Wang, Yuan Gao, Zeyu Wang, Jie Xiao, Anjie Yang, Liang Tian, Lynn Ai, Eric Yang, Tianyu Shi. Multi-turn routing benchmark pairing execution-verified static prefixes with live SWE-bench evaluation billed via OpenRouter's actual token usage; contributed UncommonRoute proxy integration and live coding-agent harness. https://arxiv.org/abs/2605.18859 | https://github.com/CommonstackAI/TwinRouterBench
 
-## Experience & Education
+## Experience
 
 - **Bitget** (May 2025 – Present, AI Engineer): Co-built GetAgent (2025 global launch, ~65% TTFT reduction, <0.1% tool-call errors); moved to agent runtime and developer tooling across GetClaw, GetAgent Studio, and Agent Hub in 2026.
 - **Gradient Network** (May 2025 – Aug 2026, Part-time Contributor): CommonstackAI open-source LLM routing (UncommonRoute, TwinRouterBench) and agent orchestration over Parallax.
 - **SoSoValue** (Nov 2024 – Aug 2025, AI Engineer Intern): Market-sentiment agent over live on-chain, news, and social feeds; fine-tuned Qwen models (LoRA and full SFT) for tool calling and schema adherence.
 - **Eigent AI (CAMEL-AI)** (Sep 2024 – Dec 2024, Research Intern): Worked on cross-device multimodal agent evaluation and task composition for CRAB (ACL 2025 Findings).
 - **Northwestern University · SPICE Lab** (Nov 2023 – Oct 2024, Research Assistant): Built the image-to-SVG layered decomposition pipeline behind FabDreamer (ACM UIST 2026).
-- **University of Ottawa** (2020 – Present): B.Sc. Computer Science (in progress, on leave — working full-time in industry).
