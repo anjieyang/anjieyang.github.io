@@ -27,9 +27,10 @@
 - **CRAB** (ACL 2025 Findings) — Tianqi Xu, Linyao Chen, Dai-Jie Wu, Yanjun Chen, Zecheng Zhang, Xiang Yao, Zhiqiang Xie, Yongchao Chen, Shilong Liu, Bochen Qian, Anjie Yang, Zhaoxuan Jin, Jianbo Deng, Philip Torr, Bernard Ghanem, Guohao Li. Cross-OS multimodal agent benchmark; contributed to the open-source release and cross-environment evaluation tooling. https://aclanthology.org/2025.findings-acl.1113 | https://github.com/camel-ai/crab
 - **TwinRouterBench** (RLEval Workshop @ ACM CAIS 2026) — Pei Yang, Wanyi Chen, Tongyun Yang, Pengbin Feng, Jiarong Xing, Wentao Guo, Yuhang Yao, Yuhang Han, Hanchen Li, Xu Wang, Yuan Gao, Zeyu Wang, Jie Xiao, Anjie Yang, Liang Tian, Lynn Ai, Eric Yang, Tianyu Shi. Multi-turn routing benchmark pairing execution-verified static prefixes with live SWE-bench evaluation billed via OpenRouter's actual token usage; contributed UncommonRoute proxy integration and live coding-agent harness. https://arxiv.org/abs/2605.18859 | https://github.com/CommonstackAI/TwinRouterBench
 
-## Experience
+## Experience & Education
 
 - **Bitget** (May 2025 – Present, AI Engineer, Remote): Co-built GetAgent (2025 global launch, ~65% end-to-end first-response latency reduction, <0.1% server-side tool errors); moved to agent runtime and developer tooling across GetClaw, GetAgent Studio, and Agent Hub in 2026.
 - **SoSoValue** (Nov 2024 – May 2025, AI Engineer Intern, Hong Kong on-site): Market-sentiment agent over live on-chain, news, and social feeds; fine-tuned Qwen models (LoRA and full SFT) for tool calling and schema adherence.
 - **Eigent AI (CAMEL-AI)** (Sep 2024 – Dec 2024, Research Intern, Remote): Contributed to the open-source release and cross-environment evaluation tooling for CRAB (ACL 2025 Findings).
-- **Northwestern University · SPICE Lab** (Nov 2023 – Oct 2024, Research Assistant, Remote): Built the image-to-SVG layered decomposition pipeline behind FabDreamer (ACM UIST 2026).
+- **Northwestern University · SPICE Lab** (Nov 2023 – Oct 2024, Research Assistant, Evanston, IL · Remote): Built the image-to-SVG layered decomposition pipeline behind FabDreamer (ACM UIST 2026).
+- **University of Ottawa** (2020 – 2023): B.Sc. Computer Science (coursework; left early to work full-time in AI).
