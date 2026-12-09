@@ -45,7 +45,7 @@
     "description": "AI engineer at Bitget building execution harnesses, multi-tenant sandboxes, and replay evals for AI agents.",
     "jobTitle": "AI Engineer",
     "worksFor": { "@type": "Organization", "name": "Bitget" },
-    "email": "mailto:hi@anjieyang.com",
+    "email": "mailto:andrewanjieyang@gmail.com",
     "sameAs": [
       "https://github.com/anjieyang",
       "https://x.com/anjieyangg",
@@ -290,12 +290,12 @@
   .email-row {
     display: flex;
     align-items: center;
-    gap: 18px;
+    gap: 14px;
     flex-wrap: wrap;
   }
 
   .email-addr {
-    font-size: 15px;
+    font-size: 14.5px;
     font-weight: 500;
     color: var(--ink);
     text-decoration: underline;
@@ -773,7 +773,7 @@
         I work on the runtime side of AI agents: execution harnesses, multi-tenant sandboxes, and replay evals.
       </p>
       <p>
-        Lately I&rsquo;ve been digging into agent memory and RL post&#8209;training. Outside work, I tinker with a robot arm at home and like rebuilding tools from scratch just to see how they work.
+        Lately I&rsquo;ve been exploring agent memory and post&#8209;training workflows. Outside work, I tinker with a robot arm at home and like rebuilding tools from scratch just to see how they work.
       </p>
     </div>
 
@@ -786,8 +786,8 @@
 
     <div class="contact-foot">
       <div class="email-row">
-        <a class="email-addr" href="mailto:hi@anjieyang.com">hi@anjieyang.com</a>
-        <button type="button" class="copy-btn" data-copy="hi@anjieyang.com" aria-label="Copy email address hi@anjieyang.com">Copy</button>
+        <a class="email-addr" href="mailto:andrewanjieyang@gmail.com">andrewanjieyang@gmail.com</a>
+        <button type="button" class="copy-btn" data-copy="andrewanjieyang@gmail.com" aria-label="Copy email address andrewanjieyang@gmail.com">Copy</button>
         <span class="sr-only" id="copy-status" role="status" aria-live="polite"></span>
       </div>
       <div class="ext-row">
@@ -839,7 +839,7 @@
             Multi-tenant autonomous trading agent running across Bitget App, Telegram, Discord, and WhatsApp.
           </p>
           <ul class="sys-points" role="list">
-            <li>Moved sandbox hosting from one-container-per-user to a 1-to-N gVisor session scheduler on shared hosts, isolating each user&rsquo;s filesystem and credentials while hibernating idle sessions so compute scales with active turns.</li>
+            <li>Moved sandbox hosting from one-container-per-user to a 1-to-N isolated session scheduler on shared hosts, isolating each user&rsquo;s filesystem and credentials while hibernating idle sessions so compute scales with active turns.</li>
             <li>Built the pre-trade guardrails: prompt-injection and PII checks on inputs, paired with hard execution limits (isolated sub-accounts, notional and slippage caps, kill switches, and manual approval on high-risk orders).</li>
             <li>Built release evals combining gold-task suites with recorded traffic replay (using captured market and order snapshots) to gate rollouts on pass rate, p95 latency, and tool errors.</li>
           </ul>
@@ -928,10 +928,9 @@
           </div>
           <h3>CRAB: Cross-environment Agent Benchmark for Multimodal Language Model Agents</h3>
           <div class="authors">Tianqi Xu, Linyao Chen, Dai-Jie Wu, Yanjun Chen, Zecheng Zhang, Xiang Yao, Zhiqiang Xie, Yongchao Chen, Shilong Liu, Bochen Qian, <strong>Anjie Yang</strong>, Zhaoxuan Jin, Jianbo Deng, Philip Torr, Bernard Ghanem, Guohao Li</div>
-          <p>Cross-OS multimodal agent benchmark spanning desktop and mobile with graph-based milestone evaluation. Worked on graph-based task composition and cross-environment evaluation tasks.</p>
+          <p>Cross-OS multimodal agent benchmark spanning desktop and mobile with graph-based milestone evaluation. Contributed to the open-source release and cross-environment evaluation tooling.</p>
           <div class="lk">
             <a class="ext-link" href="https://aclanthology.org/2025.findings-acl.1113" target="_blank" rel="noreferrer">Paper<svg class="ico-ext" aria-hidden="true"><use href="#ext-arrow"/></svg><span class="sr-only"> (opens in new tab)</span></a>
-            <a class="ext-link" href="https://arxiv.org/abs/2407.01511" target="_blank" rel="noreferrer">arXiv<svg class="ico-ext" aria-hidden="true"><use href="#ext-arrow"/></svg><span class="sr-only"> (opens in new tab)</span></a>
             <a class="ext-link" href="https://github.com/camel-ai/crab" target="_blank" rel="noreferrer">Code<svg class="ico-ext" aria-hidden="true"><use href="#ext-arrow"/></svg><span class="sr-only"> (opens in new tab)</span></a>
           </div>
         </li>
@@ -963,32 +962,25 @@
             <h3>Bitget <span class="role-sub">&middot; AI Engineer</span></h3>
             <span class="entry-date">May 2025 &ndash; Present</span>
           </div>
-          <p>Co-built Bitget&rsquo;s consumer trading assistant (GetAgent) for global launch in 2025, cutting time-to-first-token by ~65% while keeping tool-call errors under 0.1%. In 2026, moved to agent runtime and developer tooling across GetClaw, GetAgent Studio, and Agent Hub.</p>
+          <p>Co-built Bitget&rsquo;s consumer trading assistant (GetAgent) for global launch in 2025, cutting end-to-end first-response latency by ~65% while keeping server-side tool execution errors under 0.1%. In 2026, moved to agent runtime and developer tooling across GetClaw, GetAgent Studio, and Agent Hub.</p>
         </li>
         <li class="entry">
           <div class="entry-head">
-            <h3>Gradient Network <span class="role-sub">&middot; Part-time Contributor (CommonstackAI / Parallax)</span></h3>
-            <span class="entry-date">May 2025 &ndash; Aug 2026</span>
-          </div>
-          <p>Open-source LLM routing under CommonstackAI (UncommonRoute, TwinRouterBench) and agent orchestration over Parallax, Gradient&rsquo;s distributed inference network.</p>
-        </li>
-        <li class="entry">
-          <div class="entry-head">
-            <h3>SoSoValue <span class="role-sub">&middot; AI Engineer Intern</span></h3>
-            <span class="entry-date">Nov 2024 &ndash; Aug 2025</span>
+            <h3>SoSoValue <span class="role-sub">&middot; AI Engineer Intern (Hong Kong, on-site)</span></h3>
+            <span class="entry-date">Nov 2024 &ndash; May 2025</span>
           </div>
           <p>Built a market-sentiment agent over live on-chain, news, and social feeds, and fine-tuned Qwen models (LoRA and full SFT) for reliable tool calling and schema adherence.</p>
         </li>
         <li class="entry">
           <div class="entry-head">
-            <h3>Eigent AI (CAMEL-AI) <span class="role-sub">&middot; Research Intern</span></h3>
+            <h3>Eigent AI (CAMEL-AI) <span class="role-sub">&middot; Research Intern (Remote)</span></h3>
             <span class="entry-date">Sep 2024 &ndash; Dec 2024</span>
           </div>
-          <p>Worked on cross-device multimodal agent evaluation and task composition for CRAB (ACL 2025 Findings).</p>
+          <p>Contributed to the open-source release and cross-environment evaluation tooling for CRAB (ACL 2025 Findings).</p>
         </li>
         <li class="entry">
           <div class="entry-head">
-            <h3>Northwestern University &middot; SPICE Lab <span class="role-sub">&middot; Research Assistant</span></h3>
+            <h3>Northwestern University &middot; SPICE Lab <span class="role-sub">&middot; Research Assistant (Remote)</span></h3>
             <span class="entry-date">Nov 2023 &ndash; Oct 2024</span>
           </div>
           <p>Built the image-to-SVG layered decomposition pipeline behind FabDreamer (ACM UIST 2026).</p>
