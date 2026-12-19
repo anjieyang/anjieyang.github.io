@@ -61,7 +61,7 @@
   const today = new Date();
   const day = (today.getMonth() + 1) * 100 + today.getDate();
   if (day >= 1215 || day <= 107) {
-    document.addEventListener('DOMContentLoaded', () => import('./winter/holiday.js?v=3'));
+    document.addEventListener('DOMContentLoaded', () => import('./winter/holiday.js?v=4'));
     document.documentElement.dataset.holiday = day >= 1215 && day <= 1226 ? 'christmas' : 'new-year';
   }
 </script>
@@ -742,27 +742,18 @@
       pointer-events: none;
     }
 
-    /* Only the space between the two fixed borders scrolls. */
     html[data-holiday] {
-      --viewport-height: 100vh;
       --lights-height: clamp(40px, 7vh, 54px);
       --snow-height: min(9vh, clamp(58px, 6vw, 76px));
-      --reading-height: calc(var(--viewport-height) - var(--lights-height) - var(--snow-height));
-      padding-top: var(--lights-height);
-      overflow: hidden;
+      scroll-padding-block: var(--lights-height) var(--snow-height);
     }
-    @supports (height: 100dvh) {
-      html[data-holiday] { --viewport-height: 100dvh; }
-    }
-    [data-holiday] body {
+    /* The document scrolls past the artwork, including the gaps between shapes. */
+    [data-holiday] .shell {
       position: relative;
-      height: var(--reading-height);
-      overflow-y: auto;
-      scroll-behavior: inherit;
-      scroll-padding-bottom: 12px;
+      z-index: 1;
+      text-shadow: 0 0 2px var(--bg), 0 0 4px var(--bg), 0 0 6px var(--bg);
     }
-    [data-holiday] body:focus { outline: none; }
-    [data-holiday] .page-foot { padding-bottom: 18px; min-width: 0; }
+    [data-holiday] .page-foot { padding-bottom: calc(var(--snow-height) + 18px); }
     [data-holiday] .snow-edge {
       display: block;
       position: fixed;
@@ -798,6 +789,7 @@
     [data-holiday] .winter-pause {
       display: block;
       position: fixed;
+      z-index: 2;
       top: 4px;
       right: 4px;
       width: 32px;
@@ -853,17 +845,16 @@
     }
 
     @media (min-width: 961px) {
-      [data-holiday] .left-pane, [data-holiday] .right-pane { padding-top: 14px; }
       [data-holiday] section.chapter { scroll-margin-top: 14px; }
     }
     @media (min-width: 961px) and (min-height: 621px) {
       [data-holiday] .left-pane {
-        top: 0;
-        max-height: var(--reading-height);
-        padding-bottom: 10px;
+        top: 32px;
+        padding-top: 32px;
+        max-height: calc(100vh - 32px);
+        padding-bottom: var(--snow-height);
       }
     }
-
     @media (min-width: 961px) and (min-height: 621px) and (max-height: 690px) {
       [data-holiday] .toc { margin-top: 16px; gap: 0; }
       [data-holiday] .toc a { padding: 3px 0; }
@@ -871,7 +862,9 @@
     }
     @media (max-width: 960px) {
       html[data-holiday] { --lights-height: 40px; }
-      [data-holiday] .left-pane { min-width: 0; padding-top: 10px; }
+      [data-holiday] .garland { width: calc(100% - 24px); }
+      [data-holiday] .winter-pause { right: 0; width: 20px; padding: 0; }
+      [data-holiday] .left-pane { min-width: 0; padding-top: 50px; }
       [data-holiday] .winter-cats { height: 46px; flex-basis: 106px; }
     }
   }
@@ -1182,15 +1175,6 @@
 <script>
   const holiday = document.documentElement.dataset.holiday;
   if (holiday) {
-    // Give the reading area native keyboard scrolling before the first click.
-    document.body.tabIndex = -1;
-    const scrollKeys = ['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '];
-    document.addEventListener('keydown', event => {
-      if (event.target === document.body && scrollKeys.includes(event.key)) {
-        document.body.focus({preventScroll: true});
-      }
-    });
-
     const cats = document.querySelector('.winter-cats');
     const fireworks = holiday === 'new-year';
     if (fireworks) cats.setAttribute('aria-label', 'Launch fireworks');
@@ -1224,7 +1208,6 @@
     });
   }
 
-  const scroller = holiday ? document.body : document.documentElement;
   const sectionIds = ['systems', 'writing', 'research', 'experience'];
   const tocLinks = new Map();
   document.querySelectorAll('.toc a').forEach(a => tocLinks.set(a.getAttribute('href').slice(1), a));
@@ -1262,18 +1245,15 @@
     }
     if (lockedId) return;
     let cur = sectionIds[0];
-    if (scroller.scrollTop > 40) {
+    if (window.scrollY > 40) {
       for (const id of sectionIds) {
         const el = document.getElementById(id);
         if (el && el.getBoundingClientRect().top <= 160) cur = id;
       }
-      const nearBottom = scroller.clientHeight + scroller.scrollTop >= scroller.scrollHeight - 16;
+      const nearBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 16;
       const lastEl = document.getElementById(sectionIds[sectionIds.length - 1]);
-      if (nearBottom && lastEl) {
-        const readingTop = holiday ? scroller.getBoundingClientRect().top : 0;
-        if (lastEl.getBoundingClientRect().top - readingTop < scroller.clientHeight * 0.85) {
-          cur = sectionIds[sectionIds.length - 1];
-        }
+      if (nearBottom && lastEl && lastEl.getBoundingClientRect().top < window.innerHeight * 0.85) {
+        cur = sectionIds[sectionIds.length - 1];
       }
     }
     setActive(cur);
@@ -1299,8 +1279,7 @@
     });
   });
 
-  const scrollTarget = holiday ? scroller : window;
-  scrollTarget.addEventListener('scroll', scheduleUpdate, { passive: true });
+  window.addEventListener('scroll', scheduleUpdate, { passive: true });
   window.addEventListener('resize', scheduleUpdate, { passive: true });
   computeActive();
 
