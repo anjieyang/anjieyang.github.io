@@ -56,6 +56,14 @@
 }
 </script>
 
+<script>
+  // Use the visitor's local date. Leave the regular layout untouched outside the holidays.
+  const today = new Date();
+  const day = (today.getMonth() + 1) * 100 + today.getDate();
+  if (day >= 1215 || day <= 107) {
+    document.documentElement.dataset.holiday = day >= 1215 && day <= 1226 ? 'christmas' : 'new-year';
+  }
+</script>
 <style>
   @font-face {
     font-family: "Inter";
@@ -721,6 +729,61 @@
     section.chapter + section.chapter { margin-top: 48px; }
   }
 
+  .winter-cats { display: none; }
+
+  @media screen {
+    [data-holiday] body::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto;
+      height: 48px;
+      background: url("images/lights.svg") repeat-x center top;
+      pointer-events: none;
+    }
+
+    [data-holiday] .winter-cats {
+      display: block;
+      position: relative;
+      flex: 0 1 120px;
+      min-width: 0;
+      height: 52px;
+      padding: 0;
+      border: 0;
+      margin-left: auto;
+      background: transparent url("images/winter-cats.svg") center / contain no-repeat;
+      cursor: pointer;
+    }
+
+    [data-holiday="new-year"] .winter-cats {
+      background-image: url("images/winter-cats.svg#new-year");
+    }
+
+    [data-holiday] .id-row > div { flex-shrink: 0; }
+
+    .winter-cats span {
+      position: absolute;
+      width: 3px;
+      height: 3px;
+      border-radius: 50%;
+      pointer-events: none;
+    }
+
+    /* Leave room for the bursts inside the sticky column's scroll area. */
+    @media (min-width: 961px) and (min-height: 621px) {
+      [data-holiday] .left-pane {
+        top: 32px;
+        padding-top: 32px;
+        max-height: calc(100vh - 32px);
+      }
+    }
+
+    @media (max-width: 960px) {
+      [data-holiday] body::before { background-size: 306px auto; }
+      [data-holiday] .left-pane { padding-top: 43px; }
+      [data-holiday] .winter-cats { height: 46px; flex-basis: 106px; }
+    }
+  }
+
   @media print {
     body { background: #fff; color: #000; font-size: 10.5pt; line-height: 1.5; }
     .skip-link, .toc, .copy-btn, .ico-ext, .ico-arr-r { display: none !important; }
@@ -766,6 +829,7 @@
         <h1 class="id-name">Anjie Yang</h1>
         <div class="id-sub">AI Engineer &middot; Bitget</div>
       </div>
+      <button type="button" class="winter-cats" aria-label="Let it snow"></button>
     </div>
 
     <div class="bio">
@@ -1021,6 +1085,41 @@
 </div>
 
 <script>
+  const holiday = document.documentElement.dataset.holiday;
+  if (holiday) {
+    const cats = document.querySelector('.winter-cats');
+    const fireworks = holiday === 'new-year';
+    if (fireworks) cats.setAttribute('aria-label', 'Launch fireworks');
+    cats.title = cats.getAttribute('aria-label');
+    cats.addEventListener('click', () => {
+      if (cats.childElementCount) return;
+      const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const colors = ['#d83e32', '#efab31', '#2b8674'];
+      for (let i = 0; i < 24; i++) {
+        const spark = document.createElement('span');
+        const group = Math.floor(i / 8);
+        const angle = i * Math.PI / 4;
+        spark.style.left = (fireworks ? 20 + 30 * group : Math.random() * 94) + '%';
+        spark.style.top = fireworks ? '3%' : '0';
+        spark.style.background = fireworks ? colors[group] : '#80b2c9';
+        cats.append(spark);
+        const end = fireworks
+          ? `translate(${Math.cos(angle) * 19}px, ${Math.sin(angle) * 19}px)`
+          : `translate(6px, ${still ? Math.random() * 40 : 50}px)`;
+        const start = fireworks ? 'translate(0, 0)' : 'translate(-8px, -12px)';
+        spark.animate({
+          transform: [still ? end : start, end],
+          opacity: [0, 1, 1, 0]
+        }, {
+          duration: fireworks ? 900 : 1500,
+          delay: still ? 0 : fireworks ? group * 220 : Math.random() * 700,
+          easing: fireworks ? 'ease-out' : 'linear',
+          fill: 'both'
+        }).onfinish = () => spark.remove();
+      }
+    });
+  }
+
   const sectionIds = ['systems', 'writing', 'research', 'experience'];
   const tocLinks = new Map();
   document.querySelectorAll('.toc a').forEach(a => tocLinks.set(a.getAttribute('href').slice(1), a));
