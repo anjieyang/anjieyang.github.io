@@ -61,7 +61,6 @@
   const today = new Date();
   const day = (today.getMonth() + 1) * 100 + today.getDate();
   if (day >= 1215 || day <= 107) {
-    document.addEventListener('DOMContentLoaded', () => import('./winter/holiday.js?v=6'));
     document.documentElement.dataset.holiday = day >= 1215 && day <= 1226 ? 'christmas' : 'new-year';
   }
 </script>
@@ -730,83 +729,9 @@
     section.chapter + section.chapter { margin-top: 48px; }
   }
 
-  .winter-cats, .garland, .winter-pause, .snow-edge { display: none; }
+  .winter-cats { display: none; }
 
   @media screen {
-    html[data-holiday] {
-      --lights-height: clamp(30px, 5.25vh, 40.5px);
-      --snow-height: min(7vh, clamp(38px, 5vw, 56px));
-      scroll-padding-block: var(--lights-height) var(--snow-height);
-    }
-    [data-holiday] .page-foot { padding-bottom: calc(var(--snow-height) + 18px); }
-    [data-holiday] :is(.garland, .snow-edge) {
-      display: block;
-      position: fixed;
-      z-index: 1;
-      pointer-events: none;
-      overflow: hidden;
-    }
-    [data-holiday] .garland {
-      inset: 0 auto auto 0;
-      width: calc(100% - 40px);
-      height: var(--lights-height);
-    }
-    [data-holiday] .snow-edge {
-      inset: auto 0 0;
-      width: 100%;
-      height: var(--snow-height);
-    }
-    .snow-edge .flakes { animation: flurry 13s ease-in-out infinite; }
-    .snow-edge .right-corner .flakes { animation-delay: -6s; }
-    @keyframes flurry {
-      0%, 65%, 100% { opacity: 0; }
-      15%, 43% { opacity: .7; }
-      65%, 100% { transform: translate(3px, 16px); }
-    }
-    .pendant { animation: sway var(--period) ease-in-out var(--delay) infinite; }
-    .lit > circle { animation: shimmer var(--period) ease-in-out var(--delay) infinite; }
-    @keyframes sway {
-      0%, 48%, 100% { transform: rotate(0); }
-      15% { transform: rotate(-6deg); }
-      32% { transform: rotate(4deg); }
-    }
-    @keyframes shimmer {
-      0%, 50%, 100% { opacity: .45; }
-      25% { opacity: 1; }
-    }
-    .winter-still :is(.pendant,.lit > circle,.snow-edge .flakes) { animation-play-state: paused; }
-
-    [data-holiday] .winter-pause {
-      display: block;
-      position: fixed;
-      z-index: 2;
-      top: 4px;
-      right: 4px;
-      width: 32px;
-      height: 32px;
-      border: 0;
-      border-radius: 50%;
-      background: transparent;
-      color: var(--mute);
-      cursor: pointer;
-    }
-    .winter-pause::after {
-      content: "";
-      display: block;
-      margin: auto;
-      width: 4px;
-      height: 10px;
-      border-inline: 3px solid;
-    }
-    .winter-still .winter-pause::after {
-      width: 0;
-      height: 0;
-      border: 6px solid transparent;
-      border-right: 0;
-      border-left: 9px solid;
-    }
-    .winter-pause:hover { color: var(--accent); background: var(--accent-soft); }
-
     [data-holiday] .winter-cats {
       display: block;
       position: relative;
@@ -834,27 +759,15 @@
       pointer-events: none;
     }
 
-    @media (min-width: 961px) {
-      [data-holiday] section.chapter { scroll-margin-top: 14px; }
-    }
+    /* Keep the click effect inside the sticky column without moving the avatar. */
     @media (min-width: 961px) and (min-height: 621px) {
       [data-holiday] .left-pane {
         top: 32px;
         padding-top: 32px;
         max-height: calc(100vh - 32px);
-        padding-bottom: var(--snow-height);
       }
     }
-    @media (min-width: 961px) and (min-height: 621px) and (max-height: 690px) {
-      [data-holiday] .toc { margin-top: 16px; gap: 0; }
-      [data-holiday] .toc a { padding: 3px 0; }
-      [data-holiday] .contact-foot { margin-top: 16px; padding-top: 12px; }
-    }
     @media (max-width: 960px) {
-      html[data-holiday] { --lights-height: 30px; }
-      [data-holiday] .garland { width: calc(100% - 24px); }
-      [data-holiday] .winter-pause { right: 0; width: 20px; padding: 0; }
-      [data-holiday] .left-pane { min-width: 0; padding-top: 50px; }
       [data-holiday] .winter-cats { height: 46px; flex-basis: 106px; }
     }
   }
@@ -896,8 +809,6 @@
 
 <a class="skip-link" href="#main-content">Skip to content</a>
 
-<svg class="garland" preserveAspectRatio="none" aria-hidden="true"></svg>
-<button type="button" class="winter-pause" aria-label="Pause holiday animations"></button>
 <div class="shell">
   <header class="left-pane">
     <div class="id-row">
@@ -1160,7 +1071,6 @@
     <span><a href="notes/routing-and-prompt-caching.html">Prompt Caching Note</a> &middot; <a href="llms.txt">llms.txt</a></span>
   </footer>
 </div>
-<svg class="snow-edge" aria-hidden="true"></svg>
 
 <script>
   const holiday = document.documentElement.dataset.holiday;
@@ -1171,7 +1081,7 @@
     cats.title = cats.getAttribute('aria-label');
     cats.addEventListener('click', () => {
       if (cats.childElementCount) return;
-      const still = document.documentElement.classList.contains('winter-still');
+      const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       const colors = ['#d83e32', '#efab31', '#2b8674'];
       for (let i = 0; i < 24; i++) {
         const spark = document.createElement('span');

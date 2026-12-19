@@ -8,6 +8,6 @@ Static personal site for Anjie Yang, served directly via GitHub Pages (`.nojekyl
 - `fonts/inter-var-latin.woff2` — Self-hosted Inter variable Latin subset (SIL OFL 1.1).
 - `favicon.ico`, `favicon.svg`, `favicon.png`, `apple-touch-icon.png`, `images/` — Icons, portrait, and Open Graph cards (`og-image.png`, `og-note-routing.png`).
 
-## Winter decorations
+## Winter cats
 
-The homepage loads `winter/holiday.js` only from Dec 15 through Jan 7 in the visitor's time zone. The slim garland and two small winter scenes in the bottom corners are transparent SVG overlays above the page text that let clicks pass through. Both respect the reduced motion preference and the pause button.
+The homepage shows `images/winter-cats.svg` beside the name from Dec 15 through Jan 7 in the visitor's time zone. Clicking the cats triggers snow until Dec 26 and fireworks from Dec 27. The effect respects reduced motion preferences.
