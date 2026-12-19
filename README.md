@@ -10,4 +10,4 @@ Static personal site for Anjie Yang, served directly via GitHub Pages (`.nojekyl
 
 ## Winter decorations
 
-The homepage loads `winter/holiday.js` only from Dec 15 through Jan 7 in the visitor's time zone. The garland and fixed snow scene below the reading area use SVG and CSS. Both respect the reduced motion preference and the pause button.
+The homepage loads `winter/holiday.js` only from Dec 15 through Jan 7 in the visitor's time zone. Fixed SVG decorations frame the scrolling reading area, with a garland above and a snow scene below. Both respect the reduced motion preference and the pause button.

@@ -735,20 +735,24 @@
   @media screen {
     [data-holiday] .garland {
       display: block;
-      position: absolute;
+      position: fixed;
       inset: 0 auto auto 0;
       width: calc(100% - 40px);
+      height: var(--lights-height);
       pointer-events: none;
     }
 
-    /* Keep the scrollable reading area entirely above the snow. */
+    /* Only the space between the two fixed borders scrolls. */
     html[data-holiday] {
+      --viewport-height: 100vh;
+      --lights-height: clamp(40px, 7vh, 54px);
       --snow-height: min(9vh, clamp(58px, 6vw, 76px));
-      --reading-height: calc(100vh - var(--snow-height));
+      --reading-height: calc(var(--viewport-height) - var(--lights-height) - var(--snow-height));
+      padding-top: var(--lights-height);
       overflow: hidden;
     }
     @supports (height: 100dvh) {
-      html[data-holiday] { --reading-height: calc(100dvh - var(--snow-height)); }
+      html[data-holiday] { --viewport-height: 100dvh; }
     }
     [data-holiday] body {
       position: relative;
@@ -793,7 +797,7 @@
 
     [data-holiday] .winter-pause {
       display: block;
-      position: absolute;
+      position: fixed;
       top: 4px;
       right: 4px;
       width: 32px;
@@ -848,12 +852,14 @@
       pointer-events: none;
     }
 
-    /* Leave room for the bursts inside the sticky column's scroll area. */
+    @media (min-width: 961px) {
+      [data-holiday] .left-pane, [data-holiday] .right-pane { padding-top: 14px; }
+      [data-holiday] section.chapter { scroll-margin-top: 14px; }
+    }
     @media (min-width: 961px) and (min-height: 621px) {
       [data-holiday] .left-pane {
-        top: 32px;
-        padding-top: 32px;
-        max-height: calc(var(--reading-height) - 32px);
+        top: 0;
+        max-height: var(--reading-height);
         padding-bottom: 10px;
       }
     }
@@ -864,9 +870,8 @@
       [data-holiday] .contact-foot { margin-top: 16px; padding-top: 12px; }
     }
     @media (max-width: 960px) {
-      [data-holiday] .left-pane { min-width: 0; }
-      [data-holiday] .garland { transform: scaleY(.74); transform-origin: top; }
-      [data-holiday] .left-pane { padding-top: 43px; }
+      html[data-holiday] { --lights-height: 40px; }
+      [data-holiday] .left-pane { min-width: 0; padding-top: 10px; }
       [data-holiday] .winter-cats { height: 46px; flex-basis: 106px; }
     }
   }
@@ -908,7 +913,7 @@
 
 <a class="skip-link" href="#main-content">Skip to content</a>
 
-<svg class="garland" aria-hidden="true"></svg>
+<svg class="garland" preserveAspectRatio="none" aria-hidden="true"></svg>
 <button type="button" class="winter-pause" aria-label="Pause holiday animations"></button>
 <div class="shell">
   <header class="left-pane">
@@ -1264,8 +1269,11 @@
       }
       const nearBottom = scroller.clientHeight + scroller.scrollTop >= scroller.scrollHeight - 16;
       const lastEl = document.getElementById(sectionIds[sectionIds.length - 1]);
-      if (nearBottom && lastEl && lastEl.getBoundingClientRect().top < scroller.clientHeight * 0.85) {
-        cur = sectionIds[sectionIds.length - 1];
+      if (nearBottom && lastEl) {
+        const readingTop = holiday ? scroller.getBoundingClientRect().top : 0;
+        if (lastEl.getBoundingClientRect().top - readingTop < scroller.clientHeight * 0.85) {
+          cur = sectionIds[sectionIds.length - 1];
+        }
       }
     }
     setActive(cur);
