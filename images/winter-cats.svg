@@ -1,7 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 156 68" stroke-linejoin="round" stroke-linecap="round">
   <style>
-    #new-year, #new-year:target ~ #christmas { display: none }
-    #new-year:target { display: inline }
+    #new-year, #new-year:target ~ #christmas, #new-year-still:target ~ #christmas { display: none }
+    #new-year:target, #new-year-still:target ~ #new-year { display: inline }
+    .still:target ~ *, .still:target ~ * * { animation: none !important }
     @media (prefers-reduced-motion: no-preference) {
       /* Only the eyes close. Each blink takes about a third of a second. */
       .eyes { animation: blink 36s ease-in-out infinite; }
@@ -50,6 +51,8 @@
     <circle cx="100" cy="17" r="1.8"/><circle cx="119" cy="8" r="1.5"/>
     <circle cx="144" cy="27" r="1.7"/>
   </g>
+  <g id="still" class="still"/>
+  <g id="new-year-still" class="still"/>
   <g id="new-year">
     <use href="#burst" transform="translate(68 22) rotate(12)" stroke="#e0533c"/>
     <use href="#burst" transform="translate(86 40) scale(.76)" stroke="#e8a12b"/>

@@ -739,11 +739,17 @@
       min-width: 0;
       height: 52px;
       margin-left: auto;
-      background: url("images/winter-cats.svg?v=2") center / contain no-repeat;
+      background: url("images/winter-cats.svg?v=3") center / contain no-repeat;
     }
 
     [data-holiday="new-year"] .winter-cats {
-      background-image: url("images/winter-cats.svg?v=2#new-year");
+      background-image: url("images/winter-cats.svg?v=3#new-year");
+    }
+
+    /* Embedded SVGs may not inherit the page's motion preference. */
+    @media (prefers-reduced-motion: reduce) {
+      [data-holiday] .winter-cats { background-image: url("images/winter-cats.svg?v=3#still"); }
+      [data-holiday="new-year"] .winter-cats { background-image: url("images/winter-cats.svg?v=3#new-year-still"); }
     }
 
     [data-holiday="new-year"] .fireworks {
