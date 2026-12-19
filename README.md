@@ -10,4 +10,4 @@ Static personal site for Anjie Yang, served directly via GitHub Pages (`.nojekyl
 
 ## Winter cats
 
-The homepage shows `images/winter-cats.svg` beside the name from Dec 15 through Jan 7 in the visitor's time zone. Clicking the cats triggers snow until Dec 26 and fireworks from Dec 27. The effect respects reduced motion preferences.
+The homepage shows `images/winter-cats.svg` beside the name from Dec 15 through Jan 7 in the visitor's time zone. The cats occasionally blink and move their tails unless reduced motion is enabled. Only the New Year illustration (Dec 27 through Jan 7) has an interaction, which launches fireworks.

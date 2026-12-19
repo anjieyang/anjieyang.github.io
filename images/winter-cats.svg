@@ -2,11 +2,37 @@
   <style>
     #new-year, #new-year:target ~ #christmas { display: none }
     #new-year:target { display: inline }
+    @media (prefers-reduced-motion: no-preference) {
+      /* Only the eyes close. Each blink takes about a third of a second. */
+      .eyes { animation: blink 36s ease-in-out infinite; }
+      .ginger { animation-delay: 2s; }
+      .black { animation-delay: 6.3s; }
+      .calico { animation-delay: 10s; }
+      @keyframes blink {
+        0%, 1%, 34%, 35%, 65%, 66%, 100% { transform: scale(1); }
+        .4%, .6%, 34.4%, 34.6%, 65.4%, 65.6% { transform: scale(1.25, .19); }
+      }
+
+      .ginger-tail { transform-origin: 27px 57px; animation: curl 17s 3.6s ease-in-out infinite; }
+      .calico-tail { transform-origin: 137px 57px; animation: flick 21s 8s ease-in-out infinite; }
+      @keyframes curl {
+        0%, 10%, 100% { transform: rotate(0); }
+        4% { transform: rotate(9deg); }
+        7.5% { transform: rotate(-3deg); }
+      }
+      @keyframes flick {
+        0%, 8%, 100% { transform: rotate(0); }
+        3.5% { transform: rotate(-13deg); }
+        6% { transform: rotate(3deg); }
+      }
+    }
   </style>
   <defs>
     <path id="star" d="M0-5Q.5-.6 4 0Q.5.6 0 5Q-.5.6-4 0Q-.5-.6 0-5Z"/>
-    <g id="face" fill="currentColor">
+    <g id="eyes" fill="currentColor">
       <circle cx="-5" r="1.35"/><circle cx="5" r="1.35"/>
+    </g>
+    <g id="mouth">
       <path d="M-2 2Q-1.2 3.7 0 2Q1.2 3.7 2 2" fill="none" stroke="currentColor" stroke-width="1.2"/>
     </g>
     <g id="burst" fill="none" stroke-width="2.4">
@@ -47,20 +73,29 @@
     <circle cx="15" cy="20" r="3.7" fill="#ffefd3" stroke="#e8c9a8"/>
   </g>
   <!-- Ginger tabby, black cat and calico -->
-  <path d="M27 57Q12 62 12 48Q12 42 7 45" stroke="#da8132" stroke-width="6" fill="none"/>
+  <path class="ginger-tail" d="M27 57Q12 62 12 48Q12 42 7 45" stroke="#da8132" stroke-width="6" fill="none"/>
   <path d="M22 44Q16 50 20 35L20 26L28 31Q32 30 36 31L44 25L44 36Q48 44 42 47Q49 62 40 61H24Q16 61 22 44" fill="#f4a54b"/>
   <path d="M26 60Q26 49 32 49T38 60" fill="#fff2d8"/>
   <path d="M29 32L30 35M34 32L34 35M20 40L23 41M44 39L41 40" stroke="#ce6623" stroke-width="2"/>
-  <use href="#face" x="32" y="40" color="#482f23"/>
+  <g transform="translate(32 40)" color="#482f23">
+    <use class="eyes ginger" href="#eyes"/>
+    <use href="#mouth"/>
+  </g>
   <path d="M22 48Q33 51 43 47M40 49L44 56" stroke="#327864" stroke-width="5" fill="none"/>
   <path d="M99 46Q94 43 97 35L96 25L104 30Q109 29 113 30L121 24L120 36Q123 44 117 47Q124 61 116 61H98Q92 60 99 46" fill="#242c33"/>
-  <use href="#face" x="108" y="39" color="#ffebaf"/>
+  <g transform="translate(108 39)" color="#ffebaf">
+    <use class="eyes black" href="#eyes"/>
+    <use href="#mouth"/>
+  </g>
   <path d="M98 46Q107 50 118 46M102 49L99 56" stroke="#dd4133" fill="none" stroke-width="5"/>
-  <path d="M137 57Q148 61 149 51" stroke="#383b3b" fill="none" stroke-width="5"/>
+  <path class="calico-tail" d="M137 57Q148 61 149 51" stroke="#383b3b" fill="none" stroke-width="5"/>
   <path d="M120 54Q116 50 119 45L119 36L126 40H133L140 35L140 46Q143 51 139 54Q143 61 137 61H122Q116 61 120 54Z" fill="#fff9eb" stroke="#65554a" stroke-width="1.4"/>
   <path d="M119 37L126 40Q125 47 119 47Z" fill="#efa04b"/>
   <path d="M133 40L140 36V46Q133 45 133 40Z" fill="#34383a"/>
-  <use href="#face" transform="translate(129.5 49) scale(.86)" color="#3e322b"/>
+  <g transform="translate(129.5 49) scale(.86)" color="#3e322b">
+    <use class="eyes calico" href="#eyes"/>
+    <use href="#mouth"/>
+  </g>
   <path d="M47 48H65V62H47Z" fill="#d83e32"/>
   <path d="M46 48H66V52H46Z" fill="#f55c42"/>
   <path d="M56 49V62" stroke="#ffcf67" stroke-width="3.5"/>

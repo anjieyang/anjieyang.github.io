@@ -729,7 +729,7 @@
     section.chapter + section.chapter { margin-top: 48px; }
   }
 
-  .winter-cats { display: none; }
+  .winter-cats, .fireworks { display: none; }
 
   @media screen {
     [data-holiday] .winter-cats {
@@ -738,20 +738,27 @@
       flex: 0 1 120px;
       min-width: 0;
       height: 52px;
-      padding: 0;
-      border: 0;
       margin-left: auto;
-      background: transparent url("images/winter-cats.svg") center / contain no-repeat;
-      cursor: pointer;
+      background: url("images/winter-cats.svg?v=2") center / contain no-repeat;
     }
 
     [data-holiday="new-year"] .winter-cats {
-      background-image: url("images/winter-cats.svg#new-year");
+      background-image: url("images/winter-cats.svg?v=2#new-year");
+    }
+
+    [data-holiday="new-year"] .fireworks {
+      display: block;
+      width: 100%;
+      height: 100%;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      cursor: pointer;
     }
 
     [data-holiday] .id-row > div { flex-shrink: 0; }
 
-    .winter-cats span {
+    .fireworks span {
       position: absolute;
       width: 3px;
       height: 3px;
@@ -761,7 +768,7 @@
 
     /* Keep the click effect inside the sticky column without moving the avatar. */
     @media (min-width: 961px) and (min-height: 621px) {
-      [data-holiday] .left-pane {
+      [data-holiday="new-year"] .left-pane {
         top: 32px;
         padding-top: 32px;
         max-height: calc(100vh - 32px);
@@ -817,7 +824,9 @@
         <h1 class="id-name">Anjie Yang</h1>
         <div class="id-sub">AI Engineer &middot; Bitget</div>
       </div>
-      <button type="button" class="winter-cats" aria-label="Let it snow"></button>
+      <span class="winter-cats">
+        <button type="button" class="fireworks" aria-label="Launch fireworks" title="Launch fireworks"></button>
+      </span>
     </div>
 
     <div class="bio">
@@ -1073,12 +1082,8 @@
 </div>
 
 <script>
-  const holiday = document.documentElement.dataset.holiday;
-  if (holiday) {
-    const cats = document.querySelector('.winter-cats');
-    const fireworks = holiday === 'new-year';
-    if (fireworks) cats.setAttribute('aria-label', 'Launch fireworks');
-    cats.title = cats.getAttribute('aria-label');
+  if (document.documentElement.dataset.holiday === 'new-year') {
+    const cats = document.querySelector('.fireworks');
     cats.addEventListener('click', () => {
       if (cats.childElementCount) return;
       const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1087,21 +1092,18 @@
         const spark = document.createElement('span');
         const group = Math.floor(i / 8);
         const angle = i * Math.PI / 4;
-        spark.style.left = (fireworks ? 20 + 30 * group : Math.random() * 94) + '%';
-        spark.style.top = fireworks ? '3%' : '0';
-        spark.style.background = fireworks ? colors[group] : '#80b2c9';
+        spark.style.left = (20 + 30 * group) + '%';
+        spark.style.top = '3%';
+        spark.style.background = colors[group];
         cats.append(spark);
-        const end = fireworks
-          ? `translate(${Math.cos(angle) * 19}px, ${Math.sin(angle) * 19}px)`
-          : `translate(6px, ${still ? Math.random() * 40 : 50}px)`;
-        const start = fireworks ? 'translate(0, 0)' : 'translate(-8px, -12px)';
+        const end = `translate(${Math.cos(angle) * 19}px, ${Math.sin(angle) * 19}px)`;
         spark.animate({
-          transform: [still ? end : start, end],
+          transform: [still ? end : 'translate(0, 0)', end],
           opacity: [0, 1, 1, 0]
         }, {
-          duration: fireworks ? 900 : 1500,
-          delay: still ? 0 : fireworks ? group * 220 : Math.random() * 700,
-          easing: fireworks ? 'ease-out' : 'linear',
+          duration: 900,
+          delay: still ? 0 : group * 220,
+          easing: 'ease-out',
           fill: 'both'
         }).onfinish = () => spark.remove();
       }
