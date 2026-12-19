@@ -61,7 +61,7 @@
   const today = new Date();
   const day = (today.getMonth() + 1) * 100 + today.getDate();
   if (day >= 1215 || day <= 107) {
-    document.addEventListener('DOMContentLoaded', () => import('./winter/holiday.js?v=2'));
+    document.addEventListener('DOMContentLoaded', () => import('./winter/holiday.js?v=3'));
     document.documentElement.dataset.holiday = day >= 1215 && day <= 1226 ? 'christmas' : 'new-year';
   }
 </script>
@@ -730,7 +730,7 @@
     section.chapter + section.chapter { margin-top: 48px; }
   }
 
-  .winter-cats, .garland, .winter-pause, .ski-line { display: none; }
+  .winter-cats, .garland, .winter-pause, .snow-edge { display: none; }
 
   @media screen {
     [data-holiday] .garland {
@@ -741,31 +741,36 @@
       pointer-events: none;
     }
 
-    [data-holiday] .page-foot { padding-bottom: 0; min-width: 0; }
-    [data-holiday] .ski-line {
+    [data-holiday] .page-foot { padding-bottom: 12px; min-width: 0; }
+    [data-holiday] .snow-edge {
       display: block;
       width: 100%;
-      flex: 0 0 100%;
+      height: clamp(66px, 7vw, 82px);
       overflow: hidden;
+      pointer-events: none;
     }
-    .gondola {
-      offset-path: var(--cable);
-      offset-rotate: 0deg;
-      offset-anchor: 0 0;
-      animation: ride 22s linear -5s infinite;
+    .snow-edge .steam { animation: drift 3.6s ease-out infinite; }
+    .snow-edge .steam + .steam { animation-delay: -1.8s; }
+    @keyframes drift {
+      from { transform: translate(0,0); opacity: 0; }
+      24% { opacity: .75; }
+      to { transform: translate(12px,-14px); opacity: 0; }
     }
-    @keyframes ride { to { offset-distance: 100%; } }
-    .flurries { animation: flurry 4s linear infinite; }
+    .snow-edge .mitten { animation: pat 2.4s ease-in-out infinite; }
+    @keyframes pat { 0%,65%,100% { transform: rotate(0); } 35% { transform: rotate(-31deg); } }
+    .snow-edge .sled { animation: glide 8s ease-in-out infinite alternate; }
+    @keyframes glide { from { transform: translateX(-18px); } to { transform: translateX(18px); } }
+    .snow-edge .flakes { animation: flurry 5s linear infinite; }
     @keyframes flurry {
       0% { opacity: 0; }
-      35%,70% { opacity: .86; }
-      100% { transform: translate(12px,28px); opacity: 0; }
+      24%,72% { opacity: .85; }
+      100% { transform: translate(9px,29px); opacity: 0; }
     }
     .pendant { animation: sway var(--period) ease-in-out var(--delay) infinite alternate; }
     .lit { animation: shimmer calc(var(--period) * .67) ease-in-out var(--delay) infinite alternate; }
     @keyframes sway { from { transform: rotate(-12deg); } to { transform: rotate(13deg); } }
     @keyframes shimmer { from { opacity: .48; } to { opacity: 1; } }
-    .winter-still :is(.pendant,.lit,.gondola,.ski-line .flurries) { animation-play-state: paused; }
+    .winter-still :is(.pendant,.lit,.snow-edge *) { animation-play-state: paused; }
 
     [data-holiday] .winter-pause {
       display: block;
@@ -1140,9 +1145,9 @@
   <footer class="page-foot">
     <span>Anjie Yang</span>
     <span><a href="notes/routing-and-prompt-caching.html">Prompt Caching Note</a> &middot; <a href="llms.txt">llms.txt</a></span>
-    <svg class="ski-line" viewBox="0 0 690 132" aria-hidden="true"></svg>
   </footer>
 </div>
+<svg class="snow-edge" aria-hidden="true"></svg>
 
 <script>
   const holiday = document.documentElement.dataset.holiday;
