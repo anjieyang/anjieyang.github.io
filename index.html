@@ -61,7 +61,7 @@
   const today = new Date();
   const day = (today.getMonth() + 1) * 100 + today.getDate();
   if (day >= 1215 || day <= 107) {
-    document.addEventListener('DOMContentLoaded', () => import('./winter/holiday.js?v=4'));
+    document.addEventListener('DOMContentLoaded', () => import('./winter/holiday.js?v=5'));
     document.documentElement.dataset.holiday = day >= 1215 && day <= 1226 ? 'christmas' : 'new-year';
   }
 </script>
@@ -733,35 +733,28 @@
   .winter-cats, .garland, .winter-pause, .snow-edge { display: none; }
 
   @media screen {
-    [data-holiday] .garland {
-      display: block;
-      position: fixed;
-      inset: 0 auto auto 0;
-      width: calc(100% - 40px);
-      height: var(--lights-height);
-      pointer-events: none;
-    }
-
     html[data-holiday] {
       --lights-height: clamp(40px, 7vh, 54px);
       --snow-height: min(9vh, clamp(58px, 6vw, 76px));
       scroll-padding-block: var(--lights-height) var(--snow-height);
     }
-    /* The document scrolls past the artwork, including the gaps between shapes. */
-    [data-holiday] .shell {
-      position: relative;
-      z-index: 1;
-      text-shadow: 0 0 2px var(--bg), 0 0 4px var(--bg), 0 0 6px var(--bg);
-    }
     [data-holiday] .page-foot { padding-bottom: calc(var(--snow-height) + 18px); }
-    [data-holiday] .snow-edge {
+    [data-holiday] :is(.garland, .snow-edge) {
       display: block;
       position: fixed;
+      z-index: 1;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    [data-holiday] .garland {
+      inset: 0 auto auto 0;
+      width: calc(100% - 40px);
+      height: var(--lights-height);
+    }
+    [data-holiday] .snow-edge {
       inset: auto 0 0;
       width: 100%;
       height: var(--snow-height);
-      overflow: hidden;
-      pointer-events: none;
     }
     .snow-edge .steam { animation: drift 3.6s ease-out infinite; }
     .snow-edge .steam + .steam { animation-delay: -1.8s; }
@@ -781,10 +774,10 @@
       100% { transform: translate(9px,29px); opacity: 0; }
     }
     .pendant { animation: sway var(--period) ease-in-out var(--delay) infinite alternate; }
-    .lit { animation: shimmer calc(var(--period) * .67) ease-in-out var(--delay) infinite alternate; }
+    .lit > circle { animation: shimmer calc(var(--period) * .67) ease-in-out var(--delay) infinite alternate; }
     @keyframes sway { from { transform: rotate(-12deg); } to { transform: rotate(13deg); } }
     @keyframes shimmer { from { opacity: .48; } to { opacity: 1; } }
-    .winter-still :is(.pendant,.lit,.snow-edge *) { animation-play-state: paused; }
+    .winter-still :is(.pendant,.lit > circle,.snow-edge *) { animation-play-state: paused; }
 
     [data-holiday] .winter-pause {
       display: block;

@@ -48,7 +48,7 @@ function hangLights(width) {
       <path d="M0 0Q-11-5-19 6Q-9 9 0 0Q-2 5-9 14Q2 12 2 2Q7 10 19 6Q13-3 0 0" fill="#28604b"/>
       <circle cx="-3" cy="2" r="3.3" fill="#cc3026"/><circle cx="3" cy="3" r="3.6" fill="#ea4732"/><circle cy="8" r="3.1" fill="#b72e2d"/>
     </g>
-  </defs>${textMask("lights")}<g mask="url(#lights-mask)">${shapes}</g>`;
+  </defs>${shapes}`;
 }
 
 let lastWidth = 0;
@@ -128,7 +128,7 @@ edge.innerHTML = `
       <path d="M-8-7H10" stroke="#c93628" stroke-width="3.4"/>
     </g>
   </defs>
-  ${textMask("snow")}<g class="landscape" mask="url(#snow-mask)"/>`;
+  <g class="landscape"/>`;
 
 const scenery = edge.querySelector('.landscape');
 function drawEdge(width) {
@@ -214,67 +214,3 @@ function drawEdge(width) {
 new ResizeObserver(([{contentRect:{width,height}}]) => {
   if (width && height) drawEdge(width*82/height);
 }).observe(edge);
-
-// Fade only the painted shapes passing behind a line of text. The mask
-// changes the SVG's opacity; it never paints over the page or captures input.
-function textMask(id) {
-  return `<mask id="${id}-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="100%" height="100%">
-    <rect width="100%" height="100%" fill="white"/>
-    <path class="lines" stroke="#535353" stroke-linecap="round" style="filter:blur(7px)"/>
-  </mask>`;
-}
-
-// Cache line positions at layout time. The sticky column moves independently.
-const columns = ['.left-pane','.right-pane','.page-foot'].map(selector => ({
-  element: document.querySelector(selector), lines: []
-}));
-function measureLines() {
-  const range = document.createRange();
-  for (const column of columns) {
-    const {element} = column;
-    const origin = element.getBoundingClientRect().top - element.scrollTop;
-    const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
-    column.lines = [];
-    while (walker.nextNode()) {
-      const node = walker.currentNode;
-      if (!node.data.trim() || node.parentElement.closest('.sr-only')) continue;
-      range.selectNodeContents(node);
-      for (const rect of range.getClientRects()) {
-        column.lines.push({left:rect.left, right:rect.right, y:rect.top + rect.height/2 - origin});
-      }
-    }
-  }
-  scheduleMasks();
-}
-
-let maskFrame;
-function scheduleMasks() {
-  if (maskFrame) return;
-  maskFrame = requestAnimationFrame(() => {
-    maskFrame = null;
-    const offsets = columns.map(({element}) => element.getBoundingClientRect().top - element.scrollTop);
-    for (const svg of [lights,edge]) {
-      const path = svg.querySelector('.lines');
-      const box = svg.getBoundingClientRect();
-      if (!path || !box.height) continue;
-      const sx = svg.viewBox.baseVal.width / box.width;
-      const sy = svg.viewBox.baseVal.height / box.height;
-      let d = '';
-      columns.forEach(({lines},i) => {
-        const top = offsets[i] - box.top;
-        for (const line of lines) {
-          const y = line.y + top;
-          if (y < -16 || y > box.height+16) continue;
-          d += `M${line.left*sx} ${y*sy}H${line.right*sx}`;
-        }
-      });
-      path.setAttribute('stroke-width',23*sy);
-      path.setAttribute('d',d);
-    }
-  });
-}
-const layout = new ResizeObserver(measureLines);
-for (const {element} of columns) layout.observe(element);
-window.addEventListener('scroll',scheduleMasks,{passive:true,capture:true});
-window.addEventListener('resize',measureLines);
-document.fonts.ready.then(measureLines);
