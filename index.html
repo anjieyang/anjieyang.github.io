@@ -61,7 +61,7 @@
   const today = new Date();
   const day = (today.getMonth() + 1) * 100 + today.getDate();
   if (day >= 1215 || day <= 107) {
-    document.addEventListener('DOMContentLoaded', () => import('./winter/holiday.js'));
+    document.addEventListener('DOMContentLoaded', () => import('./winter/holiday.js?v=2'));
     document.documentElement.dataset.holiday = day >= 1215 && day <= 1226 ? 'christmas' : 'new-year';
   }
 </script>
@@ -730,14 +730,14 @@
     section.chapter + section.chapter { margin-top: 48px; }
   }
 
-  .winter-cats, .garland, .village, .ski-line { display: none; }
+  .winter-cats, .garland, .winter-pause, .ski-line { display: none; }
 
   @media screen {
     [data-holiday] .garland {
       display: block;
       position: absolute;
-      inset: 0 0 auto;
-      width: 100%;
+      inset: 0 auto auto 0;
+      width: calc(100% - 40px);
       pointer-events: none;
     }
 
@@ -767,21 +767,11 @@
     @keyframes shimmer { from { opacity: .48; } to { opacity: 1; } }
     .winter-still :is(.pendant,.lit,.gondola,.ski-line .flurries) { animation-play-state: paused; }
 
-    [data-holiday] .village {
+    [data-holiday] .winter-pause {
       display: block;
-      position: relative;
-      margin: 12px auto 0;
-      max-width: 400px;
-      aspect-ratio: 16 / 9;
-      width: 100%;
-      background: url('winter/village.webp') center / contain no-repeat;
-    }
-    .village canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
-    [data-holiday] .village.live { background: none; }
-    .winter-pause {
       position: absolute;
-      bottom: 0;
-      left: 0;
+      top: 4px;
+      right: 4px;
       width: 32px;
       height: 32px;
       border: 0;
@@ -806,15 +796,6 @@
       border-left: 9px solid;
     }
     .winter-pause:hover { color: var(--accent); background: var(--accent-soft); }
-    @media (min-width: 961px) {
-      [data-holiday] .left-pane { padding-bottom: 6px; }
-    }
-    @media (min-width: 961px) and (min-height: 621px) and (max-height: 795px) {
-      [data-holiday] .toc { margin-top: 15px; gap: 0; }
-      [data-holiday] .toc a { padding: 3px 0; }
-      [data-holiday] .contact-foot { margin-top: 14px; padding-top: 12px; }
-      [data-holiday] .bio { margin-top: 16px; }
-    }
 
     [data-holiday] .winter-cats {
       display: block;
@@ -852,14 +833,6 @@
       }
     }
 
-    @media (min-width: 961px) and (min-height: 621px) and (max-height: 695px) {
-      [data-holiday] .bio p + p { margin-top: 7px; line-height: 1.52; }
-      [data-holiday] .toc { margin-top: 10px; }
-      [data-holiday] .toc a { padding: 2px 0; }
-      [data-holiday] .contact-foot { margin-top: 9px; padding-top: 9px; }
-      [data-holiday] .ext-row { margin-top: 6px; }
-      [data-holiday] .village { margin-top: 4px; }
-    }
     @media (max-width: 960px) {
       [data-holiday] .left-pane { min-width: 0; }
       [data-holiday] .garland { transform: scaleY(.74); transform-origin: top; }
@@ -906,6 +879,7 @@
 <a class="skip-link" href="#main-content">Skip to content</a>
 
 <svg class="garland" aria-hidden="true"></svg>
+<button type="button" class="winter-pause" aria-label="Pause holiday animations"></button>
 <div class="shell">
   <header class="left-pane">
     <div class="id-row">
@@ -945,10 +919,6 @@
         <a href="https://www.linkedin.com/in/anjieyang/" target="_blank" rel="noreferrer">LinkedIn<svg class="ico-ext" aria-hidden="true"><use href="#ext-arrow"/></svg><span class="sr-only"> (opens in new tab)</span></a>
         <a href="https://scholar.google.com/citations?user=F5uFM08AAAAJ&amp;hl=en" target="_blank" rel="noreferrer">Scholar<svg class="ico-ext" aria-hidden="true"><use href="#ext-arrow"/></svg><span class="sr-only"> (opens in new tab)</span></a>
       </div>
-    </div>
-    <div class="village">
-      <canvas hidden aria-hidden="true"></canvas>
-      <button type="button" class="winter-pause" aria-label="Pause holiday animations"></button>
     </div>
   </header>
 

@@ -2,8 +2,6 @@ const root = document.documentElement;
 const lights = document.querySelector('.garland');
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
 const pause = document.querySelector('.winter-pause');
-const canvas = document.querySelector('.village canvas');
-const village = canvas.parentElement;
 const newYear = root.dataset.holiday === 'new-year';
 
 // Each scallop has its own length, sag and set of ornaments.
@@ -54,60 +52,18 @@ function hangLights(width) {
 }
 
 let lastWidth = 0;
-function layout() {
-  const width = root.clientWidth;
-  if(width!==lastWidth) hangLights(width);
+new ResizeObserver(() => {
+  const width = lights.clientWidth;
+  if (width && width !== lastWidth) hangLights(width);
   lastWidth = width;
-  // Fit the diorama below the contact links without pushing them off screen.
-  const pane = village.parentElement;
-  const free = innerHeight - 32 - village.offsetTop - 8;
-  village.style.height = getComputedStyle(pane).position==='sticky'
-    ? Math.max(70,Math.min(218,free))+'px' : '';
-}
-new ResizeObserver(layout).observe(document.body);
-window.addEventListener("resize",layout);
+}).observe(lights);
 
-let paused = motion.matches, visible = false, loading = false;
-let render, frame, last = 0, time = 0, pointer = 0;
-function animate(now) {
-  frame = requestAnimationFrame(animate);
-  if(now-last<1000/30-1) return;
-  time += Math.min((now-last)/1000,.068);
-  last=now;
-  render(time,pointer);
-}
-async function sync() {
-  const enabled = !paused && !document.hidden;
-  root.classList.toggle('winter-still',!enabled);
-  pause.setAttribute('aria-label',paused?'Play holiday animations':'Pause holiday animations');
+let paused = motion.matches;
+function sync() {
+  root.classList.toggle('winter-still', paused || document.hidden);
+  pause.setAttribute('aria-label', paused ? 'Play holiday animations' : 'Pause holiday animations');
   pause.title = pause.getAttribute('aria-label');
-  cancelAnimationFrame(frame);
-  if(!enabled || !visible) return;
-  if(render) {
-    frame = requestAnimationFrame(animate);
-  } else if(!loading) {
-    loading = true;
-    try {
-      const {buildVillage} = await import('./village.js');
-      render = buildVillage(canvas);
-      render(0,0);
-      canvas.hidden = false;
-      village.classList.add('live');
-      sync();
-    } catch (error) {
-      console.warn('Using the still winter scene',error);
-    }
-  }
 }
-new IntersectionObserver(([entry])=>{
-  visible=entry.isIntersecting;
-  sync();
-}).observe(village);
-village.addEventListener('pointermove', e=>{
-  const box = village.getBoundingClientRect();
-  pointer = 2*(e.clientX-box.left)/box.width - 1;
-});
-village.addEventListener('pointerleave',()=>{pointer=0;});
 pause.addEventListener('click',()=>{paused=!paused;sync();});
 motion.addEventListener('change',()=>{paused=motion.matches;sync();});
 document.addEventListener('visibilitychange',sync);
